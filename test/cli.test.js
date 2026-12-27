@@ -243,3 +243,28 @@ test('CLI refresh recovers cached HTTP failures and reports UNKNOWN in all outpu
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('npm workspace package entries do not stand in for a missing root manifest', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lfd-missing-root-'));
+  try {
+    const file = path.join(dir, 'package-lock.json');
+    for (const lockfileVersion of [2, 3]) {
+      const packages = {
+        'packages/app': { dependencies: { demo: '1.0.0' } },
+        'node_modules/demo': { version: '1.0.0' },
+      };
+      fs.writeFileSync(file, JSON.stringify({ lockfileVersion, packages: { '': {}, ...packages } }));
+      const control = run([file, file, '--no-registry', '--format', 'json']);
+      assert.equal(control.code, 0, control.err);
+      assert.equal(JSON.parse(control.out).counts.total, 0);
+
+      fs.writeFileSync(file, JSON.stringify({ lockfileVersion, packages }));
+      const invalid = run([file, file, '--no-registry', '--format', 'json']);
+      assert.equal(invalid.code, 1, 'missing root must not yield a successful report');
+      assert.equal(invalid.out, '');
+      assert.match(invalid.err, /no root entry/);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
