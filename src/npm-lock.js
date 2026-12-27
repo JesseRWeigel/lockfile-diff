@@ -163,7 +163,7 @@ export function parseNpmLock(text, file = 'package-lock.json') {
         platformSpecific: isPlatformSpecific(entry),
       });
     }
-    if (importers.length === 0) {
+    if (!Object.hasOwn(doc.packages, '')) {
       throw new LockfileError('no root entry (packages[""]), so the file is not a complete lockfile', { file });
     }
   } else {
