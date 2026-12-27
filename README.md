@@ -179,7 +179,8 @@ it does not claim current registry metadata. It cannot be combined with `--refre
 
 ## Status
 
-Verified by `bash scripts/verify.sh`. Real output from the run below.
+Current regression suite: 73 unit tests. The historical full verification run below
+used 69 tests and is retained as recorded.
 
 ```text
 0. environment
@@ -393,7 +394,7 @@ bash scripts/verify.sh          # everything, including two sabotages and a real
 ```
 
 
-- 69 unit tests, built around the ways this tool could be quietly wrong.
+- 73 unit tests, built around the ways this tool could be quietly wrong.
 - Hand-built lockfile **pairs with a known answer** for every format and version, asserting the
   exact classification of every change rather than a count.
 - A fixture where one package is **both a direct dependency and buried deep in the tree**, at two
